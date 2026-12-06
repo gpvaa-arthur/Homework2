@@ -41,9 +41,9 @@ abline(h = c(0, 1), lty = 3, col = "gray50") # Limites teóricos [0, 1]
 
 # Item 4 
 
-prob_a = 1-sum(PMF_Q1[1:19])
-prob_b = sum(PMF_Q1[31:42])
-prob_c = PMF_Q1[31]
+prob_a = 1-sum(PMF_Q1[1:20])
+prob_b = sum(PMF_Q1[32:43])
+prob_c = PMF_Q1[32]
 
 # Item 5
 set.seed(581562)
