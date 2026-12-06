@@ -50,3 +50,51 @@ set.seed(581562)
 amostraQ1 <- rbinom(n= n_Q1, size = 1, p= p_Q1)
 
 mean(amostraQ1)
+
+# Questão 2
+# Item 3
+m_Q1 <- n_Q1 * p_Q1                        # E[X] = 18
+c_Q1 <- sqrt(n_Q1 * p_Q1 * (1 - p_Q1))     # DP(X) = sqrt(11.52)
+
+N_Q2 <- round(m_Q1 * 10^6)                 # 18.000.000 requisições/dia
+p_alerta <- c_Q1 / N_Q2                    # Probabilidade de alerta por requisição
+
+# Item 3: Simulação de 10.000 dias, Binomial x PMF de Poisson
+n_dias <- 10000
+
+#Simulação da distribuição Binomial exata Y ~ Bin(N, p_alerta)
+Y_sim <- rbinom(n = n_dias, size = N_Q2, prob = p_alerta)
+
+#Suporte observado e frequências relativas
+k_Q2 <- 0:max(Y_sim)
+freq_rel_Q2 <- as.numeric(prop.table(table(factor(Y_sim, levels = k_Q2))))
+
+#PMF da aproximação de Poisson (lambda = c_Q1)
+PMF_Pois_Q2 <- dpois(x = k_Q2, lambda = c_Q1)
+
+#Gráfico comparativo
+pos_barras <- barplot(freq_rel_Q2,
+                      names.arg = k_Q2,
+                      col = "steelblue",
+                      border = "white",
+                      ylim = c(0, max(c(freq_rel_Q2, PMF_Pois_Q2)) + 0.05),
+                      main = "Simulação Binomial (10.000 dias) x PMF Poisson",
+                      xlab = "Número Diário de Alertas Críticos (k)",
+                      ylab = "Probabilidade / Frequência Relativa")
+#estilização das linhas
+lines(x = pos_barras,
+      y = PMF_Pois_Q2,
+      type = "b",         # Desenha pontos e linhas conectadas
+      pch = 19,         # Estilo dos marcadores
+      lwd = 2.5,         # Espessura da linha
+      col = "darkred")    
+#estilização da legenda
+legend("topright",
+       legend = c("Frequência Relativa (Binomial)", "PMF Teórica (Poisson)"),
+       fill = c("steelblue", NA),
+       border = c("white", NA),
+       lty = c(NA, 1),
+       pch = c(NA, 19),
+       lwd = c(NA, 2.5),
+       col = c(NA, "darkred"),
+       bty = "n")
