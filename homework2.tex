@@ -1,5 +1,6 @@
 \documentclass[a4paper, 12pt, titlepage]{article}
 \input{config}
+\usepackage{float}
 
 \title{HOMEWORK 2}
 \author{Arthur Augusto Vieira Pinho Gimenez (579859)\\
@@ -289,6 +290,8 @@ Pela Lei dos Grandes Números, quando a amostra é suficientemente grande, isto 
 \section*{Questão 2}
 \addcontentsline{toc}{section}{Questão 2}
 
+A questão 2 descreve inicialmente que o serviço web registra alertas críticos associados às requisições recebidas, em que o serviço recebe $N=\text{round}(m \times 10^{6})$ requisições por dia e que cada requisição gera, de forma independente das restantes, um alerta crítico com $p_{\text{alerta}}=c/N$. Além disso, a questão define $m=E[X]$ e $c=\text{DP}(X)$ obtidos na questão 1, definindo também $Y$ como o número de alertas críticos gerados por dia.
+
 % ==========================================
 % 2.1 Item 1.
 % ==========================================
@@ -296,7 +299,33 @@ Pela Lei dos Grandes Números, quando a amostra é suficientemente grande, isto 
 \subsection*{Item 1.}
 \addcontentsline{toc}{subsection}{Item 1.}
 
-\noindent Calcule $N$ e $p_{\text{alerta}}$. Obtenha uma aproximação de Poisson para a distribuição de $Y$ e escreva a respectiva PMF. Comenta a adequação da aproximação.
+\noindent Calcule $N$ e $p_{\text{alerta}}$. Obtenha uma aproximação de Poisson para a distribuição de $Y$ e escreva a respectiva PMF. Comente a adequação da aproximação.
+
+\noindent \textbf{Resposta:}
+
+Utilizando os valores obtidos para $E[X]$ e $\text{DP}(X)$ na questão 1, temos:
+\begin{equation*}
+    m=E[X]=18; \quad c=\text{DP}(X)=\sqrt{\text{Var}(X)}=\sqrt{11.52}\approx 3.394
+\end{equation*}
+
+\noindent Com estes valores, temos para $N$ e $p_{\text{alerta}}$:
+\begin{gather*}
+    N=\text{round}(18 \times 10^{6})=18000000 \text{ requisições/dia} \\
+    p_{\text{alerta}}=\frac{c}{N}=\frac{\sqrt{11.52}}{18000000}\approx 1.885618 \times 10^{-7}
+\end{gather*}
+
+Para a aproximação de Poisson neste caso, a taxa média de ocorrência ($\lambda$) é o produto entre o número de requisições por dia e a probabilidade de um alerta crítico por requisição, sendo portanto $N \times p_{\text{alerta}}$. Logo:
+\begin{equation*}
+    \lambda=18000000 \times \frac{\sqrt{11.52}}{18000000}=\sqrt{11.52}\approx 3.394 \text{ alertas/dia}
+\end{equation*}
+
+\noindent Assim, temos que:
+\begin{gather*}
+    Y \approx \text{Poisson}(\lambda=3.394) \\
+    \text{PMF: } P(Y=k)=\frac{e^{-\lambda} \times \lambda^{k}}{k!}=\frac{e^{-3.394} \times (3.394)^{k}}{k!}, \quad k \geq 0
+\end{gather*}
+
+A aproximação de Poisson para a Binomial é adequada quando $N$ é grande, $p$ é pequeno e o produto $\lambda=Np$ é moderado ($\leq 10$). Neste caso, $N=18 \times 10^{6}$, $p_{\text{alerta}}\approx 1.885618 \times 10^{-7}$ e o produto resulta em $\lambda=3.394 \leq 10$. Como os parâmetros satisfazem todas as exigências, o erro de aproximação é desprezível e a aproximação é excelente.
 
 % ==========================================
 % 2.2 Item 2.
@@ -307,6 +336,47 @@ Pela Lei dos Grandes Números, quando a amostra é suficientemente grande, isto 
 
 \noindent Calcule $E[Y]$ e $\text{Var}(Y)$ utilizando a distribuição exata e a aproximação de Poisson. Compare os resultados.
 
+\noindent \textbf{Resposta:}
+
+Fazendo a comparação entre os valores exatos obtidos através da Binomial e os obtidos através da aproximação de Poisson temos:
+
+\noindent (Para efeitos de maior precisão na comparação, o valor de $\sqrt{11.52}$ usado no item anterior como $3.394$ será considerado neste item até a sétima casa decimal, sendo portanto $\sqrt{11.52}=3.3941125$)
+
+\begin{itemize}
+    \item \textbf{Binomial}:
+    \begin{gather*}
+        E[Y]=N \times p_{\text{alerta}}=18000000 \times \frac{\sqrt{11.52}}{18000000}=3.3941125 \\
+        \text{Var}(Y)=N \times p_{\text{alerta}} \times (1-p_{\text{alerta}})=3.3941125 \times (1-1.885618 \times 10^{-7})=3.3941119
+    \end{gather*}
+    \item \textbf{Poisson}:
+    \begin{gather*}
+        E[Y]=\lambda=N \times p_{\text{alerta}}=18000000 \times \frac{\sqrt{11.52}}{18000000}=3.3941125 \\
+        \text{Var}(Y)=\lambda=3.3941125
+    \end{gather*}
+\end{itemize}
+
+% ------------ Tabela 1 -----------
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Medida} & \textbf{Distribuição Binomial Exata} & \textbf{Aproximação de Poisson} \\
+        \hline
+        Fórmula de $E[Y]$ & $N \times p_{\text{alerta}}$ & $\lambda=N \times p_{\text{alerta}}$ \\
+        \hline
+        Valor de $E[Y]$ & $3.3941125$ & $3.3941125$ \\
+        \hline
+        Fórmula de $\text{Var}(Y)$ & $N \times p_{\text{alerta}} \times (1-p_{\text{alerta}})$ & $\lambda=N \times p_{\text{alerta}}$ \\
+        \hline
+        Valor de $\text{Var}(Y)$ & $3.3941119$ & $3.3941125$ \\
+        \hline
+    \end{tabular}
+    \caption{Comparação entre a Binomial exata e a aproximação de Poisson}
+    \label{tab:comp_q2}
+\end{table}
+
+Os valores esperados são idênticos, já a variância da Binomial é ligeiramente menor devido ao termo $(1-p_{\text{alerta}})$. A diferença ocorre somente a partir da sexta casa decimal, o que confirma matematicamente a eficiência da aproximação de Poisson para este caso.
+
 % ==========================================
 % 2.3 Item 3.
 % ==========================================
@@ -315,6 +385,77 @@ Pela Lei dos Grandes Números, quando a amostra é suficientemente grande, isto 
 \addcontentsline{toc}{subsection}{Item 3.}
 
 \noindent Utilizando R, simule pelo menos 10.000 dias de operação a partir da distribuição Binomial exata. Construa um gráfico comparando as frequências relativas observadas do número diário de alertas com a PMF da distribuição de Poisson e avalie a qualidade da aproximação.
+
+\noindent \textbf{Resposta:}
+
+Segue o código desenvolvido em R usado para gerar a simulação:
+
+% ----------- Código 6 -------------
+\begin{rcode}[firstnumber=54, caption={Simulação da Binomial e comparação com a PMF de Poisson},breaklines=true, breakatwhitespace=true]
+# Questão 2
+# Item 3
+m_Q1 <- n_Q1 * p_Q1                          # E[X] = 18
+c_Q1 <- sqrt(n_Q1 * p_Q1 * (1 - p_Q1))       # DP(X) = sqrt(11.52)
+
+N_Q2 <- round(m_Q1 * 10^6)                   # 18.000.000 requisições/dia
+p_alerta <- c_Q1 / N_Q2                      # Probabilidade de alerta por requisição
+
+# Item 3: Simulação de 10.000 dias, Binomial x PMF de Poisson
+n_dias <- 10000
+
+#Simulação da distribuição Binomial exata Y ~ Bin(N, p_alerta)
+Y_sim <- rbinom(n = n_dias, size = N_Q2, prob = p_alerta)
+
+#Suporte observado e frequências relativas
+k_Q2 <- 0:max(Y_sim)
+freq_rel_Q2 <- as.numeric(prop.table(table(factor(Y_sim, levels = k_Q2))))
+
+#PMF da aproximação de Poisson (lambda = c_Q1)
+PMF_Pois_Q2 <- dpois(x = k_Q2, lambda = c_Q1)
+
+#Gráfico comparativo
+pos_barras <- barplot(freq_rel_Q2,
+                      names.arg = k_Q2,
+                      col = "steelblue",
+                      border = "white",
+                      ylim = c(0, max(c(freq_rel_Q2, PMF_Pois_Q2)) + 0.05),
+                      main = "Simulação Binomial (10.000 dias) x PMF Poisson",
+                      xlab = "Número Diário de Alertas Críticos (k)",
+                      ylab = "Probabilidade / Frequência Relativa")
+#estilização das linhas
+lines(x = pos_barras,
+      y = PMF_Pois_Q2,
+      type = "b",          # Desenha pontos e linhas conectadas
+      pch = 19,          # Estilo dos marcadores
+      lwd = 2.5,          # Espessura da linha
+      col = "darkred")
+#estilização da legenda
+legend("topright",
+       legend = c("Frequência Relativa (Binomial)", "PMF Teórica (Poisson)"),
+       fill = c("steelblue", NA),
+       border = c("white", NA),
+       lty = c(NA, 1),
+       pch = c(NA, 19),
+       lwd = c(NA, 2.5),
+       col = c(NA, "darkred"),
+       bty = "n")
+\end{rcode}
+
+Inicialmente, nas linhas 56 a 60 foram definidos os parâmetros necessários para a modelagem da Questão 2 a partir das medidas obtidas na Questão 1 ($m=E[X]$ e $c=\text{DP}(X)$), e com esses parâmetros determinando o volume diário de requisições ($N$) e a probabilidade individual de ocorrência de um alerta crítico ($p_{\text{alerta}}$). Na linha 63 estabeleceu-se o total de 10.000 dias simulados e na linha 66 foi utilizada a função \texttt{rbinom(n, size, prob)} para gerar as realizações diárias da distribuição Binomial exata, recebendo como parâmetros a quantidade de dias simulados, $N$ e $p_{\text{alerta}}$.
+
+Na linha 69 foi criado o vetor de suporte observado (\texttt{k\_Q2}), abrangendo todos os valores inteiros de 0 até o máximo registrado na simulação. Na linha 70 foram obtidas as frequências relativas por meio das funções \texttt{factor()}, \texttt{table()}, \texttt{prop.table()} e \texttt{as.numeric()}. A função \texttt{factor()} garante que todos os valores inteiros do intervalo sejam contabilizados (mesmo aqueles com zero ocorrências), enquanto \texttt{table()} calcula as frequências absolutas e \texttt{prop.table()} divide cada contagem pelo total de 10.000 dias. Na linha 73 foi utilizada a função \texttt{dpois(x, lambda)} para calcular a PMF da aproximação de Poisson, recebendo como parâmetros os pontos inteiros \texttt{x} e a taxa média esperada de alertas diários ($\lambda$).
+
+Nas linhas 76 a 100, foi construído o gráfico comparativo e definidas suas configurações estilísticas para melhor visualização. A função \texttt{barplot()} plotou as barras das frequências relativas simuladas. Em seguida, a função \texttt{lines()} sobrepôs a curva teórica da PMF de Poisson alinhada ao centro de cada barra.
+
+% ------------ Imagem 3 -----------
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.70\textwidth]{SimulacaoQ2.png}
+    \caption{Resultado da simulação, Binomial x Poisson}
+    \label{fig:sim_q2}
+\end{figure}
+
+Observa-se do gráfico uma alta concordância entre a frequência relativa obtida através da Binomial e os valores através da PMF de Poisson, ambos possuem comportamento unimodal com moda em $k=3$ e decaimento acentuado a partir de $k=7$. Os resultados indicam excelente qualidade da aproximação de Poisson, seguindo o esperado pelos critérios de adequação da aproximação, uma vez que o volume diário de requisições é muito elevado ($N=18.000.000$) e a probabilidade individual de ocorrência de um alerta é extremamente reduzida ($p_{\text{alerta}}\approx 1.885618 \times 10^{-7}$). As diferenças entre a altura das barras simuladas e os marcadores da curva teórica são mínimas e decorrem exclusivamente da variabilidade amostral inerente a uma simulação finita de 10.000 dias, e não de discrepâncias estruturais entre os modelos probabilísticos.
 
 % ==========================================
 % 3. Questão 3
