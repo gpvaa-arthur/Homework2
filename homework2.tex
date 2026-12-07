@@ -90,7 +90,7 @@ plot(x = k_Q1, y = PMF_Q1,
      lwd = 3,                 # Espessura das hastes
      col = "steelblue",       # Cor das hastes
      main = "PMF - Binomial(n=50, p=0.36)", # Título
-     xlab = "Número de Requisições (k)",            # Legenda eixo X
+     xlab = "Número de Sucessos (k)",            # Legenda eixo X
      ylab = "Probabilidade Pontual",    # Legenda eixo Y
      ylim = c(0, max(PMF_Q1) + 0.05), # Margem superior no eixo Y 
      xaxt = "n")              # Suprime o eixo X 
@@ -111,10 +111,10 @@ Nas linhas 11 a 21, foi feito o plot e foram definidas as configurações estil�
 \end{figure}
 
 \newpage
-Segue o código para gerar o gráfico da CMF:
+Segue o código para gerar o gráfico da CDF:
 
 % ----------- Código 2 -------------
-\begin{rcode}[firstnumber=23, caption={Gráfico da PMF},breaklines=true, breakatwhitespace=true]
+\begin{rcode}[firstnumber=23, caption={Gráfico da CDF},breaklines=true, breakatwhitespace=true]
 # Cálculo da CMF
 
 CMF_Q1 <- pbinom(q=k_Q1, size = n_Q1, prob = p_Q1)
@@ -125,7 +125,7 @@ plot(x = k_Q1, y = CMF_Q1,
     lwd = 2.5,
     col = "darkred",
     main = "CMF - Binomial(n=50, p=0.36)",
-    xlab = "Número Máximo de Requisições (k)",
+    xlab = "Número Máximo de Sucessos (k)",
     ylab = "Probabilidade Acumulada",
     ylim = c(0, 1.05),
     xaxt = "n")
@@ -140,9 +140,9 @@ Na linha 25 foi utilizada a função \texttt{pbinom(q, size, prob)} para gerar o
 % ------------ Imagem 2 -----------
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.75\textwidth]{CMFQ1.png}
-    \caption{CMF - Binomial}
-    \label{fig:cmf_q1}
+    \includegraphics[width=0.75\textwidth]{CDFQ1.png}
+    \caption{CDF - Binomial}
+    \label{fig:cdf_q1}
 \end{figure}
 
 % ==========================================
@@ -198,16 +198,16 @@ Para o cálculo das probabilidades requisitadas acima, será utilizada a funçã
 \begin{rcode}[firstnumber=42, caption={Cálculo das probabilidades},breaklines=true, breakatwhitespace=true]
 # Item 4 
 
-prob_a = 1-sum(PMF_Q1[1:19])
-prob_b = sum(PMF_Q1[31:42])
-prob_c = PMF_Q1[31]
+prob_a = 1-sum(PMF_Q1[1:20])
+prob_b = sum(PMF_Q1[32:43])
+prob_c = PMF_Q1[32]
 \end{rcode}
 
 \noindent Os resultados exibidos no terminal para as variáveis calculadas acima foram:
 \begin{gather*}
-    P(x \geq 20)= 0.436195\\
-    P(30< X < 43)= 0.0004700463 \\
-    P(31) = 0.0003061714
+    P(x \geq 20)= 0.3254599\\
+    P(30< X < 43)= 0.0001638749 \\
+    P(31) = 0.0001111106
 \end{gather*}
 
 % ==========================================
@@ -247,7 +247,7 @@ A estimativa de máxima verossimilhança $\hat{p}$ é obtido ao derivar a funç�
 \end{gather*}
 
 
-\noindent (c) Gere, em R, uma amostra de 50 observações independentes e identicamente distribuídas de Bernoulli, utilizando a probabilidade teórica (p) atribuída à equipe, definida na Equação (1). Com base na amostra gerada, calcule a estimativa de máxima verossimilhança $\hat{p}$. Com base na amostra gerada, calcule a estimativa de máxima verossimilhança $\hat{p}$.
+\noindent (c) Gere, em R, uma amostra de 50 observações independentes e identicamente distribuídas de Bernoulli, utilizando a probabilidade teórica (p) atribuída à equipe, definida na Equação (1). Com base na amostra gerada, calcule a estimativa de máxima verossimilhança $\hat{p}$. 
 
 Inicialmente, foi setada uma seed com a maior matrícula (581562) para que o resultado seja reproduzível. Para gerar uma amostra com 50 experimentos de Bernoulli foi utilizada a função \texttt{rbinom(n, size, prob)} com $\text{n=50, \, size=1, \, prob=0.36}$:
 
@@ -463,6 +463,8 @@ Observa-se do gráfico uma alta concordância entre a frequência relativa obtid
 \section*{Questão 3}
 \addcontentsline{toc}{section}{Questão 3}
 
+A questão mostra que a temperatura da CPU ($T$) é modelada em uma distribuição normal com média $\mu = 62^\circ\text{C}$ e desvio padrão $\sigma = 3.5^\circ\text{C}$, dados que serão utilizados no desenvolvimento dos itens posteriores.
+
 % ==========================================
 % 3.1 Item 1.
 % ==========================================
@@ -470,10 +472,10 @@ Observa-se do gráfico uma alta concordância entre a frequência relativa obtid
 \subsection*{Item 1.}
 \addcontentsline{toc}{subsection}{Item 1.}
 
-\noindent Implemente uma função em R para gerar valores aleatórios com distribuição normal padrão utilizando a transformação de Box-Muller. Utilize o valor esperado $m = E[X]$, calculado na Questão 1, para determinar o número de temperaturas da CPU a simular, $n_T$ , dado na equação (2). Faça o seguinte
+\noindent Implemente uma função em R para gerar valores aleatórios com distribuição normal padrão utilizando a transformação de Box-Muller. Utilize o valor esperado $m = E[X]$, calculado na Questão 1, para determinar o número de temperaturas da CPU a simular, $n_T$, dado na equação (2). Faça o seguinte
 
 \begin{equation}
-n_T = \text{round}(100m) \tag*{(2)}
+n_T = \text{round}(100m) 
 \end{equation}
 
 \noindent (a) Gere duas variáveis aleatórias uniformes independentes, $U_1, U_2 \sim \text{Unif}(0,1)$.
@@ -481,15 +483,56 @@ n_T = \text{round}(100m) \tag*{(2)}
 \noindent (b) Calcule duas variáveis com distribuição normal padrão utilizando
 \begin{gather*}
     Z_1= \sqrt{-2\ln (U_1)}\cos (2\pi U_2) \\
-    Z_2= \sqrt{-2\ln (U_1)}\cos (2\pi U_2)
+    Z_2= \sqrt{-2\ln (U_1)}\sin (2\pi U_2)
 \end{gather*}
-
-Verificar Z2 acima!
 
 \noindent (c) Converta os valores normais padrão em temperaturas da CPU utilizando
 \begin{equation*}
     T=62+3.5Z
 \end{equation*}
+
+\noindent \textbf{Resposta:}
+
+Utilizando o valor esperado $m = E[X]$ (através da Questão 1, é dado que $E[X] = 18$), é implementado no R o procedimento para gerar valores aleatórios com distribuição normal padrão por meio da transformação de Box-Muller, simulando o número de temperaturas $n_T$ que é dado pelo valor arredondado de $100m = 1800$, usando \texttt{round()} no código para garantir o retorno de um número inteiro de 1800 observações.
+
+No R, são declarados \texttt{m\_Q1} para o valor esperado, e \texttt{TempMedia} e \texttt{TempDP} para a média e o desvio padrão iniciais (Linhas 108-116). Em seguida, nas linhas 120-121 são geradas as duas variáveis aleatórias uniformes independentes (\texttt{U1} e \texttt{U2}) de tamanho $n_T$ no intervalo $(0,1)$. Para aplicar a transformação de Box-Muller, foi criada uma função \texttt{gerar\_normal}, dentro da função, nas linhas 123-124, criam-se as variáveis aleatórias $Z_1$ e $Z_2$, resultantes dos pares $(U_1, U_2)$, as quais são independentes e identicamente distribuídas tais que:
+
+\begin{equation*}
+    Z_1, Z_2 \stackrel{\text{i.i.d.}}{\sim} N(0, 1)
+\end{equation*}
+
+Por fim, na linha 124 foi feita a combinação e corte para \texttt{nT} e calculada a conversão dos valores das variáveis de distribuição normal padrão em temperaturas por meio da equação $T = 62 + 3.5Z$ no próprio \texttt{return(media + dp*Z)}.
+
+% ----------- Código 7 -------------
+\begin{rcode}[firstnumber=103, caption={Geração de temperaturas da CPU via transformação de Box-Muller}, breaklines=true, breakatwhitespace=true]
+    #Questão 3
+    # Item 1
+    
+    #declaração de m: valor de E[x], prob. fixa e n de tentativas
+    m_Q1 <- 18
+    p_Q1 <- 0.36
+    n_Q1 <- 50
+    
+    #declaração da temperatura, média e desvio padrão...
+    TempMedia <- 62
+    TempDP <- 3.5
+    nT <- round(100 * m_Q1)
+    
+    gerar_normal <- function(n, media=0, dp = 1){
+      #geração das variáveis aleatórias independentes e das variaveis resultados da transformação de Box-Muller (itens a e b)
+      U1 <- runif(n = nT, min = 0, max = 1)
+      U2 <- runif(n = nT, min = 0, max = 1)
+      
+      Z1 <- sqrt(-2 * log(U1)) * cos(2 * pi * U2)
+      Z2 <- sqrt(-2 * log(U1)) * sin(2 * pi * U2)
+      
+      # Combinação e corte para o comprimento nT
+      Z <- c(Z1, Z2)[1:nT]
+      
+      # Ajuste de média e desvio padrão
+      return(media + dp*Z)
+    }
+\end{rcode}
 
 % ==========================================
 % 3.2 Item 2.
@@ -498,7 +541,25 @@ Verificar Z2 acima!
 \subsection*{Item 2.}
 \addcontentsline{toc}{subsection}{Item 2.}
 
-\noindent Utilize sua função para gerar nT valores simulados de temperatura da CPU. Gere outros $n_T$ valores utilizando o gerador normal padrão disponível no R, com a mesma média e o mesmo desvio padrão. Defina uma semente aleatória fixa uma única vez para garantir a reprodutibilidade e gere os dois conjuntos de dados sequencialmente.
+\noindent Utilize sua função para gerar $n_T$ valores simulados de temperatura da CPU. Gere outros $n_T$ valores utilizando o gerador normal padrão disponível no R, com a mesma média e o mesmo desvio padrão. Defina uma semente aleatória fixa uma única vez para garantir a reprodutibilidade e gere os dois conjuntos de dados sequencialmente.
+\newpage
+\noindent \textbf{Resposta:}
+
+Utilizando a função \texttt{gerar\_normal} para obter os valores simulados, o resultado foi armazenado em \texttt{TempBM} para relacionar ao conjunto gerado via Box-Muller e evitar conflito com o comando lógico \texttt{T} do R.
+
+Em seguida, foram gerados outros valores com o gerador padrão do R. A principal diferença entre as duas amostras reside no algoritmo de geração: enquanto no primeiro caso o algoritmo utiliza coordenadas polares, no modelo padrão do R emprega-se o algoritmo de inversão Wichura aplicado à distribuição normal.
+
+No R, define-se o conjunto nativo por meio da função \texttt{rnorm()}, gerando um vetor de números aleatórios com distribuição normal (\texttt{TempR}).
+
+% ----------- Código 8 -------------
+\begin{rcode}[firstnumber=134, caption={Geração de temperaturas}, breaklines=true, breakatwhitespace=true]
+    # Item 2
+    set.seed(581562)
+    TempBM <- gerar_normal(nT, TempMedia, TempDP)
+    
+    #gerando temperaturas utilizando o gerador padrão do R, diferente das geradas pela Box-Muller criada no item 1 
+    TempR <-rnorm(n = nT, mean = TempMedia, sd = TempDP)
+\end{rcode}
 
 % ==========================================
 % 3.3 Item 3.
@@ -507,7 +568,7 @@ Verificar Z2 acima!
 \subsection*{Item 3.}
 \addcontentsline{toc}{subsection}{Item 3.}
 
-\noindent Determine a temperatura crítica $T_{\text{crit}}$ tal que $P(T>T_{\text{crit}})=r, T \sim N(62, 3.5^{2})$, em que $r=P(X \geq E[X])$, calculada na questão 1. Para cada conjunto de dados simulado, calcule
+\noindent Determine a temperatura crítica $T_{\text{crit}}$ tal que $P(T>T_{\text{crit}})=r$, $T \sim N(62, 3.5^{2})$, em que $r=P(X \geq E[X])$, calculada na questão 1. Para cada conjunto de dados simulado, calcule
 
 \noindent (a) A média amostral.
 
@@ -519,6 +580,292 @@ Verificar Z2 acima!
 
 \noindent (e) A probabilidade empírica de $T>T_{\text{crit}}$ e sua comparação com a probabilidade teórica $r^{t}$.
 
+\textbf{Resposta:}
+
+Inicialmente, é determinada a temperatura crítica $T_{\text{crit}}$ a partir da distribuição binomial discreta (conforme estabelecido na Questão 1), com probabilidade fixa $p = 0,36$ e número de tentativas $n = 50$. O argumento \texttt{lower.tail = FALSE} inverte o evento para a cauda superior estrita, transformando $\le$ em $>$:
+
+\begin{equation*}
+    r = P(X \ge m) = 1 - P(X \le m - 1) = \sum_{k=m}^{n} \binom{n}{k} p^k (1-p)^{n-k} = 1 - \sum_{k=0}^{17} \binom{50}{k} (0,36)^k (0,64)^{50-k}
+\end{equation*}
+
+% ----------- Código 9 -------------
+\begin{rcode}[firstnumber=141, caption={Cálculo da  da temperatura crítica $T_{\text{crit}}$}, breaklines=true, breakatwhitespace=true]
+    # Item 3
+    #cálculo de r (binomial, questão 1)
+    
+    r <- pbinom(q = m_Q1 - 1, #calcula a probabilidade acumulada (distribuição binomial)
+    size = n_Q1 <- 50,
+    prob = p_Q1, 
+    lower.tail = FALSE) #inverte a diferenciação <= para >
+
+Tcrit <- qnorm(r, mean = TempMedia, sd = TempDP, lower.tail = FALSE) #mostra a temperatura crítica
+\end{rcode}
+
+Em seguida, são calculadas as medidas descritivas e probabilísticas para ambos os vetores simulados, tanto do conjunto de Box-Muller (BM) quanto para o padrão do R:
+
+\begin{itemize}
+    \item \textbf{(a) Média amostral:}
+    \begin{equation*}
+        \bar{x} = \frac{x_1 + x_2 + \dots + x_{1800}}{1800} = \frac{1}{1800} \sum_{i=1}^{1800} x_i
+    \end{equation*}
+    Para o conjunto Box-Muller:
+    \begin{equation*}
+        \text{mediaTempBM} = \frac{\text{TempBM}_1 + \text{TempBM}_2 + \dots + \text{TempBM}_{1800}}{1800} \cong 62,05
+    \end{equation*}
+    Para o conjunto nativo do R:
+    \begin{equation*}
+        \text{mediaTempR} = \frac{\text{TempR}_1 + \text{TempR}_2 + \dots + \text{TempR}_{1800}}{1800} \cong 62,03
+    \end{equation*}
+
+    % ----------- Código 10 -------------
+    \begin{rcode}[firstnumber=153, caption={Cálculo da média}, breaklines=true, breakatwhitespace=true]
+        mediaTempBM <- mean(TempBM) #média amostral
+        mediaTempR <- mean(TempR) 
+    \end{rcode}
+
+    % ----------- Tabela 1  -------------
+    \begin{table}[h!]
+        \centering
+        \caption{Resultados console - Média}
+        \label{tab:mascara_1u}
+        \begin{tabular}{|c|c|}
+            \hline
+            mediaTempBM & 62.05082 \\ \hline
+            mediaTempR & 62.03739 \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \item \textbf{(b) Desvio padrão amostral:}
+    \begin{equation*}
+        s = \sqrt{\frac{1}{1800 - 1} \sum_{i=1}^{1800} (x_i - \bar{x})^2}
+    \end{equation*}
+    Para o conjunto Box-Muller:
+    \begin{equation*}
+        s_{\text{BM}} = \sqrt{\frac{1}{1800 - 1} \sum_{i=1}^{1800} (\text{TempBM}_i - \overline{\text{TempBM}})^2} \cong 3,51
+    \end{equation*}
+    Para o conjunto nativo do R:
+    \begin{equation*}
+        s_{\text{R}} = \sqrt{\frac{1}{1800 - 1} \sum_{i=1}^{1800} (\text{TempR}_i - \overline{\text{TempR}})^2} \cong 3,50
+    \end{equation*}
+
+    % ----------- Código 11 -------------
+    \begin{rcode}[firstnumber=156, caption={Cálculo do desvio padrão}, breaklines=true, breakatwhitespace=true]
+        dpTempBM <- sd(TempBM) #desvio padrão amostral
+        dpTempR <- sd(TempR)
+    \end{rcode}
+
+    % ----------- Tabela 2  -------------
+    \begin{table}[h!]
+        \centering
+        \caption{Resultados console - Desvio padrão}
+        \label{tab:mascara_2u}
+        \begin{tabular}{|c|c|}
+            \hline
+            dpTempBM & 3.51912 \\ \hline
+            dpTempR & 3.507357 \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \item \textbf{(c) Valores mínimo e máximo observados:}
+    \begin{equation*}
+        \min(X) = X_{(1)} = \min_{1 \le i \le 1800} X_i \qquad \text{e} \qquad \max(X) = X_{(1800)} = \max_{1 \le i \le 1800} X_i
+    \end{equation*}
+    Substituindo os valores observados de cada simulação, obtém-se:
+    \begin{gather*}
+        \min(\text{TempBM}) \cong 50,931 \qquad \text{e} \qquad \max(\text{TempBM}) \cong 75,801 \\
+        \min(\text{TempR}) \cong 49,825 \qquad \text{e} \qquad \max(\text{TempR}) \cong 72,967
+    \end{gather*}
+
+    % ----------- Código 12 -------------
+    \begin{rcode}[firstnumber=159, caption={Cálculo de mínimo e máximo}, breaklines=true, breakatwhitespace=true]
+        minTempBM <- min(TempBM) #valores mínimo e máximo observados...
+        maxTempBM <- max(TempBM)
+
+        minTempR <- min(TempR)
+        maxTempR <- max(TempR)
+    \end{rcode}
+    \newpage
+
+    % ----------- Tabela 3  -------------
+    \begin{table}[h!]
+        \centering
+        \caption{Resultados console - Mínimo e Máximo}
+        \label{tab:mascara_3u}
+        \begin{tabular}{|c|c|}
+            \hline
+            minTempBM & 50.93156 \\ \hline
+            minTempR & 49.82546 \\ \hline
+            maxTempR & 75.80101 \\ \hline
+            maxTempR & 72.96714 \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    Observa-se uma aproximação consistente com os extremos esperados da distribuição (em torno de $50,1$ e $73,9$ nos pontos mínimo e máximo, respectivamente), mesmo que as simulações de Box-Muller e a nativa do R passem por lógicas diferentes.
+\end{itemize}
+
+\noindent \textbf{Item d:}
+
+\noindent \textit{Probabilidade Teórica:} A partir do modelo $N(\mu = 62, \sigma^2 = 3,5^2)$, calcula-se a área sob a curva de densidade à direita de $68$:
+\begin{equation*}
+    P(T > 68) = \int_{68}^{+\infty} \frac{1}{3,5\sqrt{2\pi}} \exp\left(-\frac{(t - 62)^2}{2 \cdot 3,5^2}\right) dt
+\end{equation*}
+Padronizando:
+ ($z = \frac{68 - \mu}{\sigma} = \frac{68 - 62}{3,5} = \frac{6}{3,5} \cong 1,7143$)
+ Assim, a probabilidade fica:
+\begin{equation*}
+    P(Z > 1,7143) = 1 - \Phi(1,7143) \cong 0,0432
+\end{equation*}
+
+Para o intervalo $P(60 < T < 65)$, utiliza-se a função de distribuição acumulada $F_X(x)$. Pela aditividade de intervalos:
+\begin{equation*}
+    P(60 < T < 65) = F_T(65) - F_T(60) = \int_{60}^{65} \frac{1}{3,5\sqrt{2\pi}} \exp\left(-\frac{(t - 62)^2}{2 \cdot 3,5^2}\right) dt
+\end{equation*}
+Padronizando os limites inferior e superior do intervalo, respectivamente:
+\begin{gather*}
+    z_1 = \frac{60 - 62}{3,5} = -\frac{2}{3,5} \approx -0,5714 \implies \Phi(-0,5714) \cong 0,2839 \\
+    z_2 = \frac{65 - 62}{3,5} = \frac{3}{3,5} \approx 0,8571 \implies \Phi(0,8571) \cong 0,8043
+\end{gather*}
+Com isso, obtém-se:
+\begin{equation*}
+    P(60 < T < 65) = \Phi(0,8571) - \Phi(-0,5714) \cong 0,8043 - 0,2839 = 0,5204
+\end{equation*}
+
+% ----------- Código 13 -------------
+\begin{rcode}[firstnumber=166, caption={Probabilidades teóricas}, breaklines=true, breakatwhitespace=true]
+    #cálculo das probabilidades teóricas:
+
+    p_teo_Maior68 <- pnorm(q = 68, mean = TempMedia, sd = TempDP, lower.tail = FALSE) #normalização do evento P(T > 68)
+    p_teo_Entre60e65 <- pnorm(q = 65, mean = TempMedia, sd = TempDP) - pnorm(q = 60, mean = TempMedia, sd = TempDP)
+\end{rcode}
+
+% ----------- Tabela 4  -------------
+\begin{table}[h!]
+    \centering
+    \caption{Resultados console - Probabilidades teóricas}
+    \label{tab:mascara_4u}
+    \begin{tabular}{|c|c|}
+        \hline
+        p\_teo\_Maior68 & 0.04323813 \\ \hline
+        p\_teo\_Entre60e65 & 0.5204624  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\noindent \textit{Probabilidade Empírica:} Para cada amostra $X_i$ observada ($n_T = 1800$), define-se uma variável aleatória indicadora $A_i$:
+\begin{equation*}
+    A_i = \begin{cases} 1, & \text{se } X_i \in E \\ 0, & \text{c.c.} \end{cases}
+\end{equation*}
+Para o Evento I ($T > 68$):
+
+\noindent BM:
+\begin{equation*}
+    \hat{p}_{\text{BM}}(T > 68) = \frac{1}{1800} \sum_{i=1}^{1800} A_{i}^{(1)} \quad \text{com } A_{i}^{(1)}= 
+    \begin{cases}
+        1, \ &\text{se $\text{TempBM}_i>68$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+\noindent R:
+
+\begin{equation*}
+    \hat{p}_{\text{BM}}(T > 68) = \frac{1}{1800} \sum_{i=1}^{1800} A_{i}^{(1)} \quad \text{com } A_{i}^{(1)}= 
+    \begin{cases}
+        1, \ &\text{se $\text{TempR}_i>68$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+
+\noindent Para o Evento II ($60 < T < 65$):
+
+\noindent BM:
+\begin{equation*}
+    \hat{p}_{\text{BM}(60,65)} = \frac{1}{1800} \sum_{i=1}^{1800} A_{i}^{(2)} \quad \text{com } A_{i}^{(2)}= 
+    \begin{cases}
+        1, \ &\text{se $60<\text{TempBM}_i<65$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+R:
+\begin{equation*}
+    \hat{p}_{\text{BM}(60,65)} = \frac{1}{1800} \sum_{i=1}^{1800} A_{i}^{(2)} \quad \text{com } A_{i}^{(2)}= 
+    \begin{cases}
+        1, \ &\text{se $60<\text{TempR}_i<65$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+
+% ----------- Código 14 -------------
+\begin{rcode}[firstnumber=176, caption={Probabilidades empíricas}, breaklines=true, breakatwhitespace=true]
+    #cálculo das probabilidades empíricas (valores do conjunto nativo do R):
+
+    R_p_empMaior68 <- mean(TempR > 68)
+    R_p_empEntre60e65 <- mean(TempR > 60 & TempR < 65)
+    
+    #cálculo das probabilidades empíricas de P(T > T_crit) (item e)
+    
+    BM_p_maiorTcrit  <- mean(TempBM > Tcrit) #Box-Muller
+    R_p_maiorTcrit <- mean(TempR > Tcrit) #nativo do R
+\end{rcode}
+
+% ----------- Tabela 5  -------------
+\begin{table}[h!]
+    \centering
+    \caption{Resultados console - Probabilidades empíricas}
+    \label{tab:mascara_5u}
+    \begin{tabular}{|c|c|}
+        \hline
+        BM\_p\_empMaior68 & 0.04777778 \\ \hline
+        BM\_p\_empEntre60e65  & 0.525 \\ \hline
+        R\_p\_empMaior68  & 0.04166667 \\ \hline
+        R\_p\_empEntre60e65  & 0.5277778 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\noindent \textbf{Item e:}
+
+Mantendo $T \sim N(\mu = 62, \sigma^2 = 3,5^2)$ e a condição de as temperaturas ultrapassarem a temperatura crítica $T_{\text{crit}}$, define-se a indicadora $A_i = 1$ se $X_i > T_{\text{crit}}$ e $0$ caso contrário:
+BM:
+\begin{equation*}
+    \hat{r}_{\text{BM}}= \frac{1}{1800} \sum_{i=1}^{1800} A_{i} \quad \text{onde } A_{i}= 
+    \begin{cases}
+        1, \ &\text{se $\text{TempBM}_i>T_{\text{crit}}$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+R:
+\begin{equation*}
+    \hat{r}_{\text{R}}= \frac{1}{1800} \sum_{i=1}^{1800} A_{i} \quad \text{onde } A_{i}= 
+    \begin{cases}
+        1, \ &\text{se $\text{TempR}_i>T_{\text{crit}}$} \\
+        0, & \text{c.c}
+    \end{cases}
+\end{equation*}
+
+% ----------- Código 15 -------------
+\begin{rcode}[firstnumber=183, caption={Probabilidades $T>T_{crit}$}, breaklines=true, breakatwhitespace=true]
+    BM_p_maiorTcrit  <- mean(TempBM > Tcrit) #Box-Muller
+    R_p_maiorTcrit <- mean(TempR > Tcrit) #nativo do R
+\end{rcode}
+
+% ----------- Tabela 6  -------------
+\begin{table}[h!]
+    \centering
+    \caption{Resultados console - Probabilidades $T>T_{crit}$}
+    \label{tab:mascara_6u}
+    \begin{tabular}{|c|c|}
+        \hline
+        BM\_p\_maiorTcrit   & 0.5505556 \\ \hline
+        R\_p\_maiorTcrit  & 0.5422222  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Comparando os dois retornos das simulações de Box-Muller e do R com o valor teórico $r$, ambos confirmam consistência estatística para o tamanho amostral $n_T = 1800$, apresentando erros relativos $\left(\frac{|\hat{r} - r|}{r}\right)$ de 0,053 e 0,0051 (reduzidos).
+
 % ==========================================
 % 3.4 Item 4.
 % ==========================================
@@ -527,6 +874,21 @@ Verificar Z2 acima!
 \addcontentsline{toc}{subsection}{Item 4.}
 
 \noindent Visualize e comente os resultados por meio de histogramas das temperaturas simuladas da CPU, sobrepostos à função densidade de probabilidade normal teórica.
+
+\noindent \textbf{Resposta:}
+
+Utilizando histogramas para a representação visual das simulações das temperaturas da CPU, nota-se que ambos os gráficos possuem notáveis semelhanças. Mesmo gerados a partir de realizações amostrais com lógicas distintas, os dois conjuntos concentram-se ao redor do valor esperado, decaindo simetricamente em consonância com a curva da densidade normal teórica, uma vez que seus vetores foram construídos sob os parâmetros $\mu = 62$ e $\sigma = 3,5$. Observam-se apenas ligeiras diferenças nas alturas das barras do histograma da amostra Box-Muller (verde) em comparação à nativa do R (azul), devido às amostras aleatórias e aos vetores numéricos diferentes de cada versão.
+
+Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
+
+
+% ------------ Imagem 4 -----------
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{TempQ3.png}
+    \caption{Gráficos comparativos Box-Muller vs Conjunto nativo R}
+    \label{fig:temp_Q3}
+\end{figure}
 
 % ==========================================
 % 4. Questão 4
