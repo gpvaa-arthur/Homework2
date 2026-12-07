@@ -20,12 +20,12 @@ plot(x = k_Q1, y = PMF_Q1,
 
 axis(1, at = k_Q1)
 
-# Cálculo da CMF
+# Cálculo da CDF
 
-CMF_Q1 <- pbinom(q=k_Q1, size = n_Q1, prob = p_Q1)
+CDF_Q1 <- pbinom(q=k_Q1, size = n_Q1, prob = p_Q1)
 
-# Plotagem da CMF
-plot(x = k_Q1, y = CMF_Q1,
+# Plotagem da CDF
+plot(x = k_Q1, y = CDF_Q1,
      type = "s",              # cria uma função escada 
      lwd = 2.5,
      col = "darkred",
@@ -53,6 +53,7 @@ mean(amostraQ1)
 
 # Questão 2
 # Item 3
+set.seed(581562)
 m_Q1 <- n_Q1 * p_Q1                        # E[X] = 18
 c_Q1 <- sqrt(n_Q1 * p_Q1 * (1 - p_Q1))     # DP(X) = sqrt(11.52)
 
@@ -98,3 +99,146 @@ legend("topright",
        lwd = c(NA, 2.5),
        col = c(NA, "darkred"),
        bty = "n")
+
+#Questão 3
+# Item 1
+
+#declaração de m: valor de E[x], prob. fixa e n de tentativas, respectivamente (estabelecido na questão 1)
+m_Q1 <- 18
+p_Q1 <- 0.36
+n_Q1 <- 50
+
+#declaração da temperatura, média e desvio padrão estabelecidos (em graus Celcius) e o numero de temperaturas (equação (2)), respectivamente
+TempMedia <- 62
+TempDP <- 3.5
+nT <- round(100 * m_Q1)
+
+gerar_normal <- function(n, media=0, dp = 1){
+  #geração das variáveis aleatórias independentes e das variaveis resultados da transformação de Box-Muller (itens a e b)
+  U1 <- runif(n = nT, min = 0, max = 1)
+  U2 <- runif(n = nT, min = 0, max = 1)
+  
+  Z1 <- sqrt(-2 * log(U1)) * cos(2 * pi * U2)
+  Z2 <- sqrt(-2 * log(U1)) * sin(2 * pi * U2)
+  
+  # Combinação e corte para o comprimento nT
+  Z <- c(Z1, Z2)[1:nT]
+  
+  # Ajuste de média e desvio padrão
+  return(media + dp*Z)
+}
+
+#com todas as variáveis estabelecidas, prossegue-se com a conversão dos valores em Temperaturas
+#será utilizado TempBM para relacionar com o conjunto gerado com Box-Muller e para não causar conflito com a função T
+
+# Item 2
+set.seed(581562)
+TempBM <- gerar_normal(nT, TempMedia, TempDP)
+
+#gerando temperaturas utilizando o gerador padrão do R, diferente das geradas pela Box-Muller criada no item 1 
+TempR <-rnorm(n = nT, mean = TempMedia, sd = TempDP)
+
+# Item 3
+#cálculo de r (binomial, questão 1)
+
+r <- pbinom(q = m_Q1-1, #calcula a probabilidade acumulada (distribuição binomial)
+            size = n_Q1 <- 50,
+            prob = p_Q1, 
+            lower.tail = FALSE) #inverte a diferenciação <= para >
+
+Tcrit <- qnorm(r, mean = TempMedia, sd = TempDP, lower.tail = FALSE) #mostra a temperatura crítica
+
+#resultado dos itens (a) à (C), tanto na transformação de Box-muller quanto no gerador nativo do R, respectivamente
+
+mediaTempBM <- mean(TempBM) #média amostral
+mediaTempR <- mean(TempR) 
+
+dpTempBM <- sd(TempBM) #desvio padrão amostral
+dpTempR <- sd(TempR)
+
+minTempBM <- min(TempBM) #valores mínimo e máximo observados (Box-Muller e  nativo do R, respectivamente)
+maxTempBM <- max(TempBM)
+
+minTempR <- min(TempR)
+maxTempR <- max(TempR)
+
+#probabilidades Teóricas e Empiricas dos eventos: P(T > 68) e p(60 < T < 65) com os dois conjuntos gerados (item d):
+#cálculo das probabilidades teóricas:
+
+p_teo_Maior68 <- pnorm(q = 68, mean = TempMedia, sd = TempDP, lower.tail = FALSE) #normalização do evento P(T > 68)
+p_teo_Entre60e65 <- pnorm(q = 65, mean = TempMedia, sd = TempDP) - pnorm(q = 60, mean = TempMedia, sd = TempDP)
+  
+#cálculo das probabilidades empiricas (valores do conjunto Box-Muller):
+
+BM_p_empMaior68 <- mean(TempBM > 68)
+BM_p_empEntre60e65 <- mean(TempBM > 60 & TempBM < 65)
+  
+#cálculo das probabilidades empíricas (valores do conjunto nativo do R):
+
+R_p_empMaior68 <- mean(TempR > 68)
+R_p_empEntre60e65 <- mean(TempR > 60 & TempR < 65)
+
+#cálculo das probabilidades empíricas de P(T > T_crit) (item e)
+
+BM_p_maiorTcrit  <- mean(TempBM > Tcrit) #Box-Muller
+R_p_maiorTcrit <- mean(TempR > Tcrit) #nativo do R
+
+#------------------------------------ item 4 ---------------------------------------------
+
+#representação visual dos resultados obtidos para compreensão da questão (histogramas)
+
+par(mfrow = c(1, 2)) #separa a janela em 2 para ver ambos os gráficos lado a lado
+
+#histograma do conjunto Box-Muller
+
+hist(TempBM,
+      freq = FALSE, #plot da PDF
+      breaks = 30, #faz 30 intervalos de largura em equilibrio para não quebrar a representação da amostra
+       
+      col = "lightgreen", #cor e legenda do gráfico
+      main = "Temperatura X Normal (conjunto Box-Muller)",
+      xlab = "Temperatura (Celsius)",
+      ylab = "Densidade",
+       
+      xlim = c(48, 76), #padronização das escalas x e y para englobar os dados sem cortar o gráfico
+      ylim = c(0, 0.14))
+
+curve(dnorm(x, mean = TempMedia, sd = TempDP), #mostra a PDF da Normal teórica por meio da linha no histograma
+      from = 48, #ponto inicial da curva
+      to = 76, #ponto final da curva
+      add = TRUE, #sobreposição da curva no histograma
+      col = "red",
+      lwd = 2.5) #espessura da linha
+  
+legend("topright",      #cria legenda do gráfico de temperaturas e da curva normal
+      legend = c("Temperaturas", "Normal Teórica"),
+      col = c("lightgreen", "red"),
+      wd = c(10, 5),
+      bty = "n", #remove o contorno da legenda
+      cex = 0.85) #tamanho da fonte
+
+#histograma do conjunto nativo do R (segue o mesmo modelo do histograma anterior)
+
+hist(TempR,
+    freq = FALSE,
+    breaks = 30,
+    col = "lightblue",
+    main = "Temperatura X Normal (Conjunto Nativo do R)",
+    xlab = "Temperatura (Celsius)",
+    ylab = "Densidade",
+    xlim = c(48, 76),
+    ylim = c(0, 0.14))
+  
+curve(dnorm(x, mean = TempMedia, sd = TempDP),
+      from = 48,
+      to = 76,
+      add = TRUE,
+      col = "red",
+      lwd = 2.5)
+  
+legend("topright",
+      legend = c("Temperaturas", "Normal Teórica"),
+      col = c("lightblue", "red"),
+      lwd = c(10, 5),
+      bty = "n",
+      cex = 0.85)
