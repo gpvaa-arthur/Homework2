@@ -115,24 +115,24 @@ Segue o código para gerar o gráfico da CDF:
 
 % ----------- Código 2 -------------
 \begin{rcode}[firstnumber=23, caption={Gráfico da CDF},breaklines=true, breakatwhitespace=true]
-# Cálculo da CMF
+    # Cálculo da CDF
 
-CMF_Q1 <- pbinom(q=k_Q1, size = n_Q1, prob = p_Q1)
+    CDF_Q1 <- pbinom(q=k_Q1, size = n_Q1, prob = p_Q1)
     
-# Plotagem da CMF
-plot(x = k_Q1, y = CMF_Q1,
-    type = "s",              # cria uma função escada 
-    lwd = 2.5,
-    col = "darkred",
-    main = "CMF - Binomial(n=50, p=0.36)",
-    xlab = "Número Máximo de Sucessos (k)",
-    ylab = "Probabilidade Acumulada",
-    ylim = c(0, 1.05),
-    xaxt = "n")
+    # Plotagem da CDF
+    plot(x = k_Q1, y = CDF_Q1,
+         type = "s",              # cria uma função escada 
+         lwd = 2.5,
+         col = "darkred",
+         main = "CDF - Binomial(n=50, p=0.36)",
+         xlab = "Número Máximo de Sucessos (k)",
+         ylab = "Probabilidade Acumulada",
+         ylim = c(0, 1.05),
+         xaxt = "n")
     
-# Customização do eixo X e linhas de referência
-axis(1, at = k_Q1)
-abline(h = c(0, 1), lty = 3, col = "gray50") # Limites teóricos [0, 1]
+    # Customização do eixo X, pontos de salto e linhas de referência
+    axis(1, at = k_Q1)
+    abline(h = c(0, 1), lty = 3, col = "gray50") # Limites teóricos [0, 1]
 \end{rcode}
 
 Na linha 25 foi utilizada a função \texttt{pbinom(q, size, prob)} para gerar os valores da distribuição acumulada.  A função recebe como parâmetros o(s) ponto(s) \texttt{x} que serão calculados a probabilidade acumulada, a quantidade total de "tentativas" e a probabilidade $p$ associada a cada tentativa. As linhas 28-40 definiram as características do gráfico e geraram o plot.
@@ -887,7 +887,7 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
     \centering
     \includegraphics[width=0.7\textwidth]{TempQ3.png}
     \caption{Gráficos comparativos Box-Muller vs Conjunto nativo R}
-    \label{fig:temp_Q3}
+    \label{fig:graficos_Q3}
 \end{figure}
 
 % ==========================================
@@ -895,6 +895,8 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
 % ==========================================
 \section*{Questão 4}
 \addcontentsline{toc}{section}{Questão 4}
+
+A questão determina que a temperatura da CPU $T$ está relacionada com o número de requisições que exigem processamento adicional $X$. Elas não possuem necessariamente uma relação causal. Os itens a seguir requisitam a análise da relação existente entre elas.
 
 % ==========================================
 % 4.1 Item 1.
@@ -905,6 +907,27 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
 
 \noindent Utilizando R, gere uma amostra de $n = 100$ observações emparelhadas de $X$ e $T$.
 
+\noindent \textbf{Resposta}:
+Segue o código utilizado para gerar a amostra:
+
+% ----------- Código 16 -------------
+\begin{rcode}[firstnumber=248, caption={Geração de amostra com 100 observações}]
+    # Questão 4
+    # Item 1
+    n_Q4 <- 100
+    set.seed(581562)
+
+    # Geração da binomial
+    rbinom_Q4 <- rbinom(n= n_Q4, size = 50, p=p_Q1)[1:n_Q4]
+
+    # Geração da normal
+    TempBM_Q4 <- gerar_normal(n_Q4, TempMedia, TempDP)
+
+    # Emparelhamento das variáveis
+    dados_Q4 <- data.frame(X = rbinom_Q4, T = TempBM_Q4)
+\end{rcode}
+
+No código acima, inicialmente foi criada a variável \texttt{n\_Q4} indicando a quantidade de observações (100). Depois, para manter a reprodutibilidade, foi configurada a mesma \textit{seed} utilizada nas questões anteriores. Na linha 254 foi gerada a amostra binomial $X$ para 100 observações e 50 experimentos utilizando a função \texttt{rbinom} já descrita anteriormente.  Na linha 257 foi utilizada a função de Box-Muller, descrita na questão 3, para gerar uma normal não padronizada com os parâmetros \texttt{TempMedia} e \texttt{TempDP} para 100 observações. Por fim, na linha 260 foi utilizado um data-frame para emparelhar os índices.
 % ==========================================
 % 4.2 Item 2.
 % ==========================================
@@ -913,6 +936,45 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
 \addcontentsline{toc}{subsection}{Item 2.}
 
 \noindent Construa um gráfico de dispersão de $T$ em função de $X$. Calcule o coeficiente de correlação linear de Pearson entre as duas variáveis e interprete o seu valor.
+
+O gráfico de dispersão permite visualizar a distribuição conjunta dos pares $(X_i, T_i)$, enquanto o Coeficiente de correlação de Pearson mede o quanto as variáveis estão relacionadas de forma linear. Segue o código utilizado para esse item:
+
+% ----------- Código 17 -------------
+\begin{rcode}[firstnumber=262, caption={Gráfico de dispersão e Correlação}]
+    # Item 2
+    # Gráfico de dispersão
+    plot(x = rbinom_Q4, y = TempBM_Q4,
+         main = "Dispersão: Temperatura da CPU vs. Requisições",
+         xlab = "Número de Requisições com Processamento Adicional (X)",
+         ylab = "Temperatura da CPU (C)",
+         pch = 19,
+         col = "steelblue")
+    
+    # Coeficiente de Pearson
+    coef <- cor(rbinom_Q4, TempBM_Q4)
+\end{rcode}
+
+Para plotar o gráfico de dispersão, foi utilizada a função \texttt{plot(x,y)} passando o vetor relativo a $X$ para o eixo x e o vetor relativo a $T$ para o eixo y. O resultado foi o seguinte:
+
+% ------------ Imagem 5 -----------
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{DispersaoQ4.png}
+    \caption{Gráfico de dispersão}
+    \label{fig:dispersao_Q4}
+\end{figure}
+
+Para calcular o Coeficiente de Pearson, foi utilizada a função nativa do R \texttt{cor(x,y)}, passando como parâmetros \texttt{rbinom\_Q4} e \texttt{TempBM\_Q4}. Segue a expressão teórica para o coeficiente e em seguida o resultado exibido no console:
+
+\begin{equation*}
+    r = \frac{\sum_{i=1}^{n} (X_i - \bar{X})(T_i - \bar{T})}{\sqrt{\sum_{i=1}^{n} (X_i - \bar{X})^2} \sqrt{\sum_{i=1}^{n} (T_i - \bar{T})^2}}, \quad r \in [-1, 1]
+\end{equation*}
+
+\begin{equation*}
+    r= 0.06176733
+\end{equation*}
+\newpage
+Um valor de $r$ de 0.061 indica uma correlação linear praticamente nula, mas levemente positiva. Esse resultado é um forte indicativo que as amostras não apresentam qualquer relação linear, com o valor oriundo das flutuações amostrais.
 
 % ==========================================
 % 4.3 Item 3.
@@ -923,6 +985,49 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
 
 \noindent Ajuste uma regressão linear simples pelo método dos mínimos quadrados (OLS), considerando $T$ como variável dependente e $X$ como variável independente. Represente graficamente a reta ajustada.
 
+Foi adotado um modelo linear simples $T_i=\beta_0+\beta_1 X_i+\epsilon_i$, com $T$ sendo a variável dependente, $X$ a variável indepedente e $\epsilon$ representando o erro aleatório. O método dos mínimos quadrados estima os parâmetros $\hat{\beta}_0$ (intercepto) e $\hat{\beta}_1$ (coeficiente angular) minimizando a soma dos quadrados dos resíduos. As soluções analíticas para os parâmetros são:
+
+\begin{equation*}
+    \hat{\beta}_1=\frac{\sum (X_i-\bar{X})(T_i-\bar{T})}{\sum (X_i -\bar{X})^2}
+\end{equation*}
+
+\begin{equation*}
+    \hat{\beta}_0= \bar{T}-\hat{\beta}_1\bar{X}
+\end{equation*}
+
+Segue o código em R para a implementação da regressão linear:
+
+% ----------- Código 18 -------------
+\begin{rcode}[firstnumber=274, caption={Regressão linear simples}]
+    # Item 3
+    # Modelo de regressão linear simples (OLS)
+    modelo_ols <- lm(TempBM_Q4 ~ rbinom_Q4)
+
+    # Exibe os coeficientes estimados (Intercepto beta0 e Inclinação beta1)
+    coef(modelo_ols)
+
+    # Gráfico de dispersão com a reta ajustada
+    plot(x = rbinom_Q4, y = TempBM_Q4,
+        main = "Regressão Linear: Temperatura vs. Requisições",
+        xlab = "Número de Requisições com Processamento Adicional (X)",
+        ylab = "Temperatura da CPU (C)",
+        pch = 19,
+        col = "steelblue")
+
+    # Sobrepõe a reta de mínimos quadrados ao gráfico
+    abline(modelo_ols, col = "darkred", lwd = 2.5)
+\end{rcode}
+
+A função \texttt{lm(Y \~ X)}, presente na linha 276, calcula os parâmetros $\beta$ e a reta associada, armazenando-a na variável \texttt{modelo\_ols}. A função \texttt{coef()} exibe os coeficientes do modelo e a função \texttt{abline} sobrepõe a reta ao gráfico de dispersão. Segue a imagem resultante:
+
+% ------------ Imagem 6 -----------
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{RegressaoQ4.png}
+    \caption{Regressão linear}
+    \label{fig:regressao_Q4}
+\end{figure}
+
 % ==========================================
 % 4.4 Item 4.
 % ==========================================
@@ -930,5 +1035,31 @@ Abaixo os histogramas do conjunto Box-Muller e do padrão do R:
 \subsection*{Item 4.}
 \addcontentsline{toc}{subsection}{Item 4.}
 
-\noindent Avalie a qualidade do ajustamento através do coeficiente de determinação (R2) e dos resíduos. Discuta as limitações do modelo linear neste contexto.
+\noindent Avalie a qualidade do ajustamento através do coeficiente de determinação ($R^2$) e dos resíduos. Discuta as limitações do modelo linear neste contexto.
+
+O seguinte código foi escrito para obter o coeficiente de determinação $R^2$ e informações sobre os resíduos:
+
+% ----------- Código 19 -------------
+\begin{rcode}[firstnumber=292, caption={Regressão linear simples}]
+    # Item 4
+    resumo <- summary(modelo_ols)
+    residuos <- resid(modelo_ols)
+
+    # Análise numérica dos resíduos
+    summary(residuos)          
+    sd(residuos)            # Desvio padrão residual 
+    shapiro.test(residuos)
+\end{rcode}
+
+A função \texttt{summary()}, na linha 293, retorna informações sobre o modelo utilizado. Ao exibir as informações no console, o valor de $R^2$ foi de 0.003815. Isso é um valor muito baixo, demonstrando que menos de 1\% da variação observada na temperatura é explicada por $X$. Enquanto cerca de 99\% é explicada pelos resíduos, que representam a diferença vertical entre a temperatura real e a temperatura prevista pela reta de regressão.
+
+Na linha 294 foram extraídas as informações dos resíduos do modelo pela função \texttt{resid()}.
+
+\begin{itemize}
+    \item O \texttt{summary()} retornou informações sobre os quartis, mediana, mínimo, máximo e média. Teoricamente, a média é para resultar em 0 ao aplicar o OLS, o que foi cofirmado no console.
+    \item O \texttt{sd()} retornou o desvio padrão residual do modelo. O resultado foi de $\sigma_r=3.271697$, que é muito próximo do desvio padrão de $T$. Isso é um forte indicativo que a variação amostral é decorrente da própria amostra e não de influência de $X$.
+    \item O \texttt{shapiro.test()} é uma função que implementa o teste estatístico de Shapiro-Wilk, usado para verificar se uma amostra de dados segue uma distribuição normal. Quanto mais o parâmetro $W$ do teste de shapiro se aproximar de 1, mais a amostra se assemelha a uma distribuição normal. Ao executar o código no terminal para a amostra de resíduos, é verificado que $W = 0.98933$, portanto isso também é uma forte evidência que a temperatura $T$ não está sendo influênciada pelo número de requisições adicionais $X$ e sim pela própria distribuição.
+\end{itemize}
+
+Com essas considerações, é possível afimar que, embora o método OLS sempre determine uma reta que minimiza a soma dos quadrados dos erros, neste caso, ele não implica uma relação causal. Utilizar a regressão linear para prever $T$ em função de $X$ implica uma modelagem em base de ruído, sem valor prático ou estatístico. 
 \end{document}
