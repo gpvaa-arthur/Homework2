@@ -29,7 +29,7 @@ plot(x = k_Q1, y = CDF_Q1,
      type = "s",              # cria uma função escada 
      lwd = 2.5,
      col = "darkred",
-     main = "CMF - Binomial(n=50, p=0.36)",
+     main = "CDF - Binomial(n=50, p=0.36)",
      xlab = "Número Máximo de Sucessos (k)",
      ylab = "Probabilidade Acumulada",
      ylim = c(0, 1.05),
@@ -242,3 +242,58 @@ legend("topright",
       lwd = c(10, 5),
       bty = "n",
       cex = 0.85)
+
+TempBM_Q4 <- gerar_normal(n_Q4, TempMedia, TempDP)
+
+# Questão 4
+# Item 1
+n_Q4 <- 100
+set.seed(581562)
+
+# Geração da binomial
+rbinom_Q4 <- rbinom(n= n_Q4, size = 50, p=p_Q1)
+
+# Geração da normal
+TempBM_Q4 <- gerar_normal(n_Q4, TempMedia, TempDP)[1:n_Q4]
+
+# Emparelhamento das variáveis
+dados_Q4 <- data.frame(X = rbinom_Q4, T = TempBM_Q4)
+
+# Item 2
+# Gráfico de dispersão
+plot(x = rbinom_Q4, y = TempBM_Q4,
+     main = "Dispersão: Temperatura da CPU vs. Requisições",
+     xlab = "Número de Requisições com Processamento Adicional (X)",
+     ylab = "Temperatura da CPU (°C)",
+     pch = 19,
+     col = "steelblue")
+
+# Coeficiente de Pearson
+coef <- cor(rbinom_Q4, TempBM_Q4)
+
+# Item 3
+# Modelo de regressão linear simples (OLS)
+modelo_ols <- lm(TempBM_Q4 ~ rbinom_Q4)
+
+# Exibe os coeficientes estimados (Intercepto beta0 e Inclinação beta1)
+coef(modelo_ols)
+
+# Gráfico de dispersão com a reta ajustada
+plot(x = rbinom_Q4, y = TempBM_Q4,
+     main = "Regressão Linear: Temperatura vs. Requisições",
+     xlab = "Número de Requisições com Processamento Adicional (X)",
+     ylab = "Temperatura da CPU (°C)",
+     pch = 19,
+     col = "steelblue")
+
+# Sobrepõe a reta de mínimos quadrados ao gráfico
+abline(modelo_ols, col = "darkred", lwd = 2.5)
+
+# Item 4
+resumo <- summary(modelo_ols)
+residuos <- resid(modelo_ols)
+
+# Análise numérica dos resíduos
+summary(residuos)          
+sd(residuos)               # Desvio padrão residual 
+shapiro.test(residuos)
